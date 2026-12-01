@@ -1,29 +1,26 @@
-# Static Code-to-Cloud Entitlement SBOM (E-SBOM) — Reference Demo
+# Code Context Engine — Live Cloud API PR Diff & IAM Drift Demo
 
 [![E-SBOM & Three-Plane Supply Chain Verification](https://github.com/Code-Context-Engine/esbom-reference-demo/actions/workflows/esbom-pipeline.yml/badge.svg)](https://github.com/Code-Context-Engine/esbom-reference-demo/actions/workflows/esbom-pipeline.yml)
 [![GitHub Marketplace: StackGen CCE Scan](https://img.shields.io/badge/Marketplace-StackGen%20CCE%20Scan-blue?logo=github)](https://github.com/marketplace/actions/stackgen-cce-scan)
 
-**[Code Context Engine Portal](https://code-context-engine.github.io/)** · **[CNCF TAG Security E-SBOM Proposal & Blog](https://productionnotes.dev/blog/static-code-to-cloud-entitlement-sbom-esbom-cncf-tag-security/)** · **[StackGen CCE Scan on GitHub Marketplace](https://github.com/marketplace/actions/stackgen-cce-scan)**
+**[See Live PR #1 Cloud API Diff](https://github.com/Code-Context-Engine/esbom-reference-demo/pull/1)** · **[Code Context Engine Portal](https://code-context-engine.github.io/)** · **[StackGen CCE Scan on GitHub Marketplace](https://github.com/marketplace/actions/stackgen-cce-scan)** · **[CNCF TAG Security Proposal](https://productionnotes.dev/blog/static-code-to-cloud-entitlement-sbom-esbom-cncf-tag-security/)**
 
-This repository is a complete, runnable reference implementation demonstrating **Static Code-to-Cloud Entitlement SBOMs (E-SBOMs)** across the **CNCF Cloud Native Security Whitepaper v2 (`Develop` → `Distribute` → `Deploy` → `Runtime`)** and **Software Supply Chain Best Practices v2 (`SSCBPv2`)** lifecycle stages using [`stackgenhq/cce-action@v1`](https://github.com/marketplace/actions/stackgen-cce-scan).
+**`git diff` for Cloud API calls—catch new AWS, GCP, and Azure SDK usage on pull requests before `AccessDenied` hits staging, and stop 30-day CloudTrail pruning from deleting cold disaster-recovery code paths.**
 
 ---
 
-## Why This Demo Exists: The Package SBOM Blind Spot
+## Why This Repo Exists (No Compliance Boilerplate)
 
-Look at [`requirements.txt`](requirements.txt):
-
-```text
-boto3==1.35.0
-requests==2.32.3
-```
-
-On `main`, [`src/payments_service.py`](src/payments_service.py) uses `boto3` to access Amazon S3 (`s3:ListAllMyBuckets`, `s3:GetObject`, `s3:PutObject`).
-
-When an AI coding agent—or a pull request—adds `secretsmanager.get_secret_value()` and `sts.assume_role()` to [`src/payments_service.py`](src/payments_service.py):
-- **`requirements.txt` does not change.**
-- **An SPDX or CycloneDX package SBOM diff reports `0` changes.**
-- **Our Static Code-to-Cloud E-SBOM pipeline immediately flags the two new Cloud API operations on the Pull Request** (see [Pull Request #1](https://github.com/Code-Context-Engine/esbom-reference-demo/pulls)).
+1. **Catch new SDK calls on the PR before `AccessDenied` in staging:**
+   Look at [`requirements.txt`](requirements.txt) (`boto3==1.35.0`, `requests==2.32.3`). On `main`, [`src/payments_service.py`](src/payments_service.py) only calls Amazon S3.
+   In **[Pull Request #1](https://github.com/Code-Context-Engine/esbom-reference-demo/pull/1)**, an AI coding agent adds `secretsmanager.get_secret_value()` and `sts.assume_role()`.
+   - `requirements.txt` diff: **`0 lines`** (Dependabot and package SBOMs see nothing).
+   - Unit tests: mock `boto3` and pass.
+   - [`stackgenhq/cce-action`](https://github.com/marketplace/actions/stackgen-cce-scan): catches both new cloud calls in 18 seconds and posts a sticky PR comment (`Cloud API surface changed: +4 / −0` with exact `file:line` links) so you update the IAM role *before* merge.
+2. **Protect cold failover paths from blind CloudTrail-only IAM pruning:**
+   In [`src/payments_service.py`](src/payments_service.py), `verify_failover_buckets()` (`s3:ListAllMyBuckets`) is a cold disaster-recovery check that didn't execute in our 30-day [`telemetry/cloudtrail-window.json`](telemetry/cloudtrail-window.json). A CloudTrail-only CIEM tool would delete `s3:ListAllMyBuckets` and break failover during the next outage. Diffing [`iac/granted-iam-policy.json`](iac/granted-iam-policy.json) and CloudTrail against CCE's AST inventory separates **truly dead permissions** (`iam:PassRole`, `s3:DeleteBucket` — safe to prune) from **cold failover paths** (`s3:ListAllMyBuckets` — wired in code, keep!).
+3. **Honest static boundaries:**
+   Static AST parsing gives you fast, local `file:line` call-site receipts and candidate actions without sending code to an LLM. It does **not** pretend to resolve runtime resource ARNs from environment variables or implicit downstream wire calls (e.g., KMS checks behind an encrypted S3 bucket)—your team still scopes resource ARNs in Terraform/IAM.
 
 ---
 
