@@ -1,0 +1,20 @@
+name: Cloud API PR Review
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+  packages: read
+  pull-requests: write
+  security-events: write
+
+jobs:
+  cloud-api-review:
+    uses: stackgenhq/cce-action/.github/workflows/pr-review.yml@v1
+    with:
+      path: src
+      language: PYTHON
+      filter: all
+      lens: .cce/platform-lens.yaml
+      fail-new: false

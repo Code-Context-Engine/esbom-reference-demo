@@ -1,0 +1,9 @@
+{
+  "service": "payments-api",
+  "observation_window_days": 30,
+  "observed_actions": [
+    "s3:GetObject",
+    "s3:PutObject",
+    "sts:GetCallerIdentity"
+  ]
+}

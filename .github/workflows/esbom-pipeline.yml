@@ -1,0 +1,124 @@
+name: E-SBOM & Three-Plane Supply Chain Verification
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: read
+
+concurrency:
+  group: esbom-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  esbom-and-three-plane-triad:
+    name: 1. Static E-SBOM, Strict IAM & Three-Plane Triad
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Scan source with SHA-256-pinned custom lens & export E-SBOM
+        id: cce
+        uses: stackgenhq/cce-action@v1
+        with:
+          path: src
+          language: PYTHON
+          filter: all
+          lens: .cce/platform-lens.yaml
+          lens-required: true
+          export-policies: true
+          fail-on-empty: true
+          scan-timeout: "300"
+
+      - name: Verify E-SBOM, strict AWS IAM policy, and lens provenance
+        env:
+          REPORT: ${{ steps.cce.outputs.report-path }}
+          ESBOM: ${{ steps.cce.outputs.esbom-path }}
+          AWS_IAM: ${{ steps.cce.outputs.aws-iam-path }}
+          LENS_SHA256: ${{ steps.cce.outputs.lens-file-sha256 }}
+          NEW_OPS: ${{ steps.cce.outputs.lens-new-operation-count }}
+        run: |
+          set -euo pipefail
+          test -s "$REPORT"
+          test -s "$ESBOM"
+          test -s "$AWS_IAM"
+          test "${#LENS_SHA256}" = "64"
+          test "$NEW_OPS" -ge 1
+          jq -e '.entitlements[] | select(.provider == "TECH_DEBT" and .resource == "requests" and .operation == "get")' "$REPORT"
+
+      - name: Reconcile CNCF TAG Security Three-Plane Entitlement Triad
+        run: |
+          python3 scripts/reconcile-three-planes.py \
+            "${{ steps.cce.outputs.aws-iam-path }}" \
+            iac/granted-iam-policy.json \
+            telemetry/cloudtrail-window.json \
+            cce-results/three-plane-verdict.json
+          test -s cce-results/three-plane-verdict.json
+
+      - name: Upload E-SBOM, Policy & Three-Plane Triad Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: esbom-and-three-plane-artifacts
+          path: cce-results/*
+
+  access-request-and-quickstart:
+    name: 2. Commit-Pinned Access Request & Quickstart Bundle
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Generate cce-access-request/v1 artifact
+        id: access
+        uses: stackgenhq/cce-action/access-request@v1
+        with:
+          path: src
+          service: payments-api
+          lens: .cce/platform-lens.yaml
+          artifact-name: payments-api-access-request
+
+      - name: Assert cce-access-request/v1 schema contract
+        env:
+          ACCESS_REQ: ${{ steps.access.outputs.access-request-path }}
+        run: |
+          set -euo pipefail
+          test -s "$ACCESS_REQ"
+          jq -e '.schema == "cce-access-request/v1" and .service == "payments-api"' "$ACCESS_REQ"
+          jq -e '[.operations[] | select((.operation // "") == "")] | length == 0' "$ACCESS_REQ"
+
+      - name: Generate first-run Quickstart bundle (BOM, HTML, SARIF, Lens Lock)
+        id: quickstart
+        uses: stackgenhq/cce-action/quickstart@v1
+        with:
+          path: src
+          lens: .cce/platform-lens.yaml
+          artifact-name: payments-api-quickstart-bundle
+
+  lens-gate-0:
+    name: 3. Lens Gate 0 Regression Verification
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify candidate lens against golden fixture corpus (Gate 0)
+        id: gate0
+        uses: stackgenhq/cce-action/lens-verify@v1
+        with:
+          fixture: testdata/lens-fixture
+          current: testdata/lens-fixture/current.yaml
+          candidate: testdata/lens-fixture/candidate.yaml
+          language: PYTHON
+          artifact-name: lens-gate-0-verdict
+
+      - name: Assert zero lens regressions
+        run: |
+          set -euo pipefail
+          test "${{ steps.gate0.outputs.verdict }}" = "ok"
+          test "${{ steps.gate0.outputs.regressed-count }}" = "0"
+          test "${{ steps.gate0.outputs.newly-mapped-count }}" -ge 1

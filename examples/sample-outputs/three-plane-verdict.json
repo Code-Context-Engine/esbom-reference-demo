@@ -1,0 +1,32 @@
+{
+  "schema": "cncf-three-plane-entitlement-triad/v1",
+  "plane_a_static_esbom_actions": [
+    "s3:GetObject",
+    "s3:ListAllMyBuckets",
+    "s3:PutObject"
+  ],
+  "plane_b_granted_iam_actions": [
+    "iam:PassRole",
+    "s3:DeleteBucket",
+    "s3:GetObject",
+    "s3:ListAllMyBuckets",
+    "s3:PutObject"
+  ],
+  "plane_c_runtime_observed_actions": [
+    "s3:GetObject",
+    "s3:PutObject",
+    "sts:GetCallerIdentity"
+  ],
+  "diffs": {
+    "over_privileged_iam_drift_B_minus_A": [
+      "iam:PassRole",
+      "s3:DeleteBucket"
+    ],
+    "dormant_or_failover_code_paths_A_minus_C": [
+      "s3:ListAllMyBuckets"
+    ],
+    "unmapped_or_anomalous_runtime_calls_C_minus_A": [
+      "sts:GetCallerIdentity"
+    ]
+  }
+}

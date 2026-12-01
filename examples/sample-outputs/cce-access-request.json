@@ -1,0 +1,36 @@
+{
+  "schema": "cce-access-request/v1",
+  "service": "payments-api",
+  "commit": "main",
+  "lens_sha256": "ffe3e900c475e3a6f2211052a30da6041e882dd01eb1ed01415e8893220bd984",
+  "operations": [
+    {
+      "provider": "AWS",
+      "resource": "s3",
+      "operation": "get_object",
+      "call_site_count": 1,
+      "mapping_source": "catalog_mapped"
+    },
+    {
+      "provider": "AWS",
+      "resource": "s3",
+      "operation": "list_buckets",
+      "call_site_count": 1,
+      "mapping_source": "catalog_mapped"
+    },
+    {
+      "provider": "AWS",
+      "resource": "s3",
+      "operation": "put_object",
+      "call_site_count": 1,
+      "mapping_source": "catalog_mapped"
+    },
+    {
+      "provider": "TECH_DEBT",
+      "resource": "requests",
+      "operation": "get",
+      "call_site_count": 1,
+      "mapping_source": "custom_lens"
+    }
+  ]
+}
