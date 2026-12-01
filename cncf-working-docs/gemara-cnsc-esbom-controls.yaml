@@ -7,7 +7,7 @@ catalog:
     - id: THREAT-ESBOM-01
       title: Silent Cloud Privilege Expansion Inside Existing SDK Dependencies
       description: >-
-        A commit or AI coding agent introduces new privileged Cloud API calls
+        A source commit introduces new privileged Cloud API calls
         (e.g., secretsmanager:GetSecretValue, sts:AssumeRole) using an already
         installed SDK without modifying package manifests (go.mod, requirements.txt).
     - id: THREAT-ESBOM-02

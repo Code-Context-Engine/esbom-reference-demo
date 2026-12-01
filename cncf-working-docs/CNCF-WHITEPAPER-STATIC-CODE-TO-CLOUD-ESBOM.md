@@ -1,16 +1,16 @@
-# Code-to-Cloud Entitlement Drift and Pre-Merge Capability Verification for AI Agent Workloads
+# Static Code-to-Cloud Entitlement SBOMs (E-SBOMs): Pre-Merge Cloud Capability Verification and Three-Plane IAM Reconciliation
 
-> **Working Section Draft (Vendor-Neutral / CC-BY-4.0)**  
+> **Concise Working Specification Draft (Vendor-Neutral / CC-BY-4.0)**  
 > **Companion Reference Repository & Conformance Vectors:** [`github.com/Code-Context-Engine/esbom-reference-demo`](https://github.com/Code-Context-Engine/esbom-reference-demo) ([Live PR #1 Diff](https://github.com/Code-Context-Engine/esbom-reference-demo/pull/1))  
 > **Normative Schemas & in-toto Predicate:** [`code-context-engine.github.io/attestations/esbom/v1`](https://code-context-engine.github.io/attestations/esbom/v1)
 
 ---
 
-## 1. The Threat: Silent Cloud Capability Expansion Inside Existing SDK Dependencies
+## 1. The Supply Chain Blind Spot: Silent Cloud Capability Drift Inside Existing SDK Dependencies
 
-Runtime agent guardrails govern the tool and Model Context Protocol (MCP) invocations an AI agent executes during a session. A distinct supply-chain threat arises when an AI coding agent or autonomous repository agent modifies application or infrastructure service code:
+Current cloud-native software supply chain standards verify **artifact provenance** (SLSA, in-toto), **package composition** (SPDX, CycloneDX), and **vulnerability reachability** (OpenVEX). However, two operational security gaps remain between application source code and cloud infrastructure:
 
-1. **Zero Package-SBOM Delta on Cloud Privilege Expansion (`THREAT-ESBOM-01`):** Most cloud-native microservices already include a multi-service cloud SDK (`boto3`, `aws-sdk-go-v2`, `@google-cloud/*`, `@azure/*`) in their baseline dependency manifest. When an AI coding agent introduces a new high-privilege cloud API call—such as secret retrieval (`secretsmanager:GetSecretValue`), cryptographic key decryption (`kms:Decrypt`), or cross-account role assumption (`sts:AssumeRole`)—package manifests (`requirements.txt`, `go.mod`, `package.json`) do not change. Package SBOMs (SPDX, CycloneDX), vulnerability reachability documents (OpenVEX), and build provenance attestations (SLSA) report **zero diff** while the workload's required cloud privilege boundary expands. When deployment subsequently fails with `AccessDenied`, operators under delivery pressure frequently widen the workload identity to wildcard permissions (`s3:*`, `secretsmanager:*`).
+1. **Zero Package-SBOM Delta on Cloud Privilege Expansion (`THREAT-ESBOM-01`):** Most cloud-native services already include a multi-service cloud SDK (`boto3`, `aws-sdk-go-v2`, `@google-cloud/*`, `@azure/*`) in their baseline dependency manifest. When a pull request introduces a new high-privilege cloud API call—such as secret retrieval (`secretsmanager:GetSecretValue`), cryptographic key decryption (`kms:Decrypt`), or cross-account role assumption (`sts:AssumeRole`)—package manifests (`requirements.txt`, `go.mod`, `package.json`) do not change. Package SBOMs (SPDX, CycloneDX), OpenVEX documents, and SLSA build provenance attestations report **zero diff** while the workload's required cloud privilege boundary expands. When deployment subsequently fails with `AccessDenied`, operators under delivery pressure frequently widen the workload identity to wildcard permissions (`s3:*`, `secretsmanager:*`).
 2. **Cold Failover Path Deletion via Runtime-Only Pruning (`THREAT-ESBOM-04`):** Conversely, relying solely on 30-to-90-day runtime cloud audit logs (CloudTrail-only Cloud Infrastructure Entitlement Management / CIEM) to right-size IAM policies strips disaster-recovery, regional-failover, and break-glass code paths that are present in the deployed source tree but did not execute during the observation window.
 
 | Supply Chain Artifact | Standard | Granularity | Example Record | Detects New `sts:AssumeRole` Call in Pre-Installed SDK? |
@@ -23,20 +23,20 @@ Runtime agent guardrails govern the tool and Model Context Protocol (MCP) invoca
 
 ---
 
-## 2. Four Controls: The AI Proposes Code, Deterministic AST Code Verifies, and a Human Decides
+## 2. Four Controls: Application Code Proposes, Deterministic AST Code Verifies, and a Human Decides
 
-To prevent both silent privilege expansion and probabilistic hallucination, cloud entitlement verification MUST separate **code authoring** (developer or AI agent), **capability extraction and verification** (deterministic AST and policy code), and **blast-radius approval** (human reviewer).
+Cloud entitlement governance MUST separate **code authoring** (application developer), **capability extraction and verification** (deterministic AST and policy code), and **blast-radius approval** (platform or security reviewer).
 
 | Decision in the Delivery Loop | Owner | Verification Mechanism |
 |---|---|---|
-| **1. Author or modify application code** | Developer / AI coding agent | Pull request modifying source files |
-| **2. Extract cloud API capability intent** | Deterministic code (tree-sitter AST + pinned lens) | Syntax-tree extraction (`esbom-v1`) with `file:line` receipts—never an LLM prompt |
+| **1. Author or modify application code** | Application developer | Pull request modifying source files |
+| **2. Extract cloud API capability intent** | Deterministic code (tree-sitter AST + pinned lens) | Syntax-tree extraction (`esbom-v1`) with `file:line` receipts |
 | **3. Detect capability expansion on a PR** | Deterministic CI (`cce diff`) | Base-vs-head E-SBOM diff (`+added / -removed` tuples), SARIF alerts, and `cce-access-request/v1` receipt |
 | **4. Synthesize candidate IAM/RBAC role drafts** | Deterministic code (strict catalog mode) | Emits role draft only when all operations are `catalog_mapped`; fails closed on `sdk_inferred` guesses |
 | **5. Scope target resource ARNs & approve expansion** | Human reviewer (`CODEOWNERS`) | Binds operations to specific resource ARNs/conditions in IaC and approves merge |
 
 ### Control 1: Deterministic AST Call-Site Receipts & in-toto E-SBOM Attestations (`CNSC-ESBOM-01`)
-Build pipelines MUST extract cloud API call sites directly from the source-code abstract syntax tree (AST) without executing application code or sending proprietary source files to an external LLM. Each detected entitlement is recorded as a normalized `(provider, resource, operation)` tuple bound to exact `file:line` evidence and an explicit provenance tier (`catalog_mapped`, `custom_lens`, or `sdk_inferred`), and packaged as a signed **[in-toto Statement v1](https://github.com/in-toto/attestation)** (`predicateType: https://code-context-engine.github.io/attestations/esbom/v1`).
+Build pipelines MUST extract cloud API call sites directly from the source-code abstract syntax tree (AST) without executing application code or requiring cloud credentials. Each detected entitlement is recorded as a normalized `(provider, resource, operation)` tuple bound to exact `file:line` evidence and an explicit provenance tier (`catalog_mapped`, `custom_lens`, or `sdk_inferred`), and packaged as a signed **[in-toto Statement v1](https://github.com/in-toto/attestation)** (`predicateType: https://code-context-engine.github.io/attestations/esbom/v1`).
 
 ### Control 2: Content-Addressed Wrapper Lens Pinning & Gate 0 Fixture Regression (`CNSC-ESBOM-02`, `03`)
 Enterprise services frequently wrap cloud SDKs inside internal platform libraries. Declarative YAML mapping rules (**lenses**) that resolve internal wrappers MUST be treated as security-critical supply chain materials:
@@ -74,7 +74,7 @@ To prevent static capability inventories from being over-claimed, implementation
 ## 4. Empirical Conformance & Reference Measurements
 
 In our Apache-2.0 reference implementation ([`cce`](https://appcd-dev.github.io/cce/) and [`stackgenhq/cce-action`](https://github.com/stackgenhq/cce-action)) and benchmark repository ([`Code-Context-Engine/esbom-reference-demo`](https://github.com/Code-Context-Engine/esbom-reference-demo)):
-- **Pre-Merge AI Agent Drift Detection ([PR #1](https://github.com/Code-Context-Engine/esbom-reference-demo/pull/1)):** When an AI coding agent branch adds `secretsmanager.get_secret_value()` and `sts.assume_role()` (`+4 / -0` capability tuples with `0` lines changed in `requirements.txt`), the base-vs-head AST diff gate flags the exact call sites (`src/payments_service.py:48–56`) and uploads SARIF code-scanning alerts in **18 seconds** on a standard Linux runner with zero cloud credentials.
+- **Pre-Merge Capability Drift Detection ([PR #1](https://github.com/Code-Context-Engine/esbom-reference-demo/pull/1)):** When a feature branch adds `secretsmanager.get_secret_value()` and `sts.assume_role()` (`+4 / -0` capability tuples with `0` lines changed in `requirements.txt`), the base-vs-head AST diff gate flags the exact call sites (`src/payments_service.py:48–56`) and uploads SARIF code-scanning alerts in **18 seconds** on a standard Linux runner with zero cloud credentials.
 - **Multi-Language Corpus Speed:** Deterministic `tree-sitter` AST extraction across Go, Python, Java, and JavaScript/TypeScript repositories (e.g., 313 files in `aws-samples/aws-lambda-extensions`) completes in **10–18 seconds**.
 - **Fail-Closed Conformance Suite (`tests/strict-policy-export.sh` & `tests/intoto-statement.sh`):** Verifies across 10 deterministic test vectors that unverified (`sdk_inferred`) or mixed operations always abort GCP IAM and Azure RBAC role emission while preserving the complete `esbom-v1` and `https://in-toto.io/Statement/v1` evidence artifacts.
 
