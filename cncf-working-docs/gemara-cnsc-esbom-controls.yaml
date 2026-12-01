@@ -1,0 +1,70 @@
+# OpenSSF Gemara-compatible Control Catalog (Layer 2/3)
+# Static Code-to-Cloud Entitlement SBOM (E-SBOM) Controls (CNSC-ESBOM-01..05)
+catalog:
+  id: CNSC-ESBOM
+  title: Static Code-to-Cloud Entitlement SBOM (E-SBOM) Controls
+  threats:
+    - id: THREAT-ESBOM-01
+      title: Silent Cloud Privilege Expansion Inside Existing SDK Dependencies
+      description: >-
+        A commit or AI coding agent introduces new privileged Cloud API calls
+        (e.g., secretsmanager:GetSecretValue, sts:AssumeRole) using an already
+        installed SDK without modifying package manifests (go.mod, requirements.txt).
+    - id: THREAT-ESBOM-02
+      title: Tampered or Regressed Custom SDK Wrapper Mapping Rules
+      description: >-
+        An unpinned remote mapper file or regressed custom lens suppresses
+        detection of privileged cloud calls behind internal platform wrappers.
+    - id: THREAT-ESBOM-03
+      title: Heuristic Permission Guessing in Automated Role Synthesis
+      description: >-
+        Automated IAM/RBAC generators emit guessed or partial permissions for
+        unverified SDK calls, either over-privileging the role or breaking runtime deploys.
+    - id: THREAT-ESBOM-04
+      title: Cold Failover Path Deletion via Runtime-Only CIEM Pruning
+      description: >-
+        30-to-90-day runtime audit pruning removes disaster-recovery or failover
+        permissions that are present in source code but did not execute in the observation window.
+
+  control_objectives:
+    - id: CNSC-ESBOM-01
+      title: Pre-Merge Cloud API Call-Site Diffing
+      mitigates: [THREAT-ESBOM-01]
+      assessment_requirements:
+        - id: CNSC-ESBOM-01.1
+          description: >-
+            CI pipelines MUST extract AST Cloud API call sites on pull requests and
+            surface added/removed (provider, resource, operation) tuples before merge.
+    - id: CNSC-ESBOM-02
+      title: Content-Addressed Custom Lens Pinning
+      mitigates: [THREAT-ESBOM-02]
+      assessment_requirements:
+        - id: CNSC-ESBOM-02.1
+          description: >-
+            Custom SDK mapping lenses MUST be verified by SHA-256 digest (--mapper-sha256);
+            unpinned remote lenses MUST fail closed before rule evaluation.
+    - id: CNSC-ESBOM-03
+      title: Deterministic Lens Regression Verification (Gate 0)
+      mitigates: [THREAT-ESBOM-02]
+      assessment_requirements:
+        - id: CNSC-ESBOM-03.1
+          description: >-
+            Modifications to organization mapping lenses MUST pass golden-fixture
+            regression verification with zero regressed operation mappings (regressed_count == 0).
+    - id: CNSC-ESBOM-04
+      title: Fail-Closed Strict Role Derivation
+      mitigates: [THREAT-ESBOM-03]
+      assessment_requirements:
+        - id: CNSC-ESBOM-04.1
+          description: >-
+            Automated GCP IAM and Azure RBAC role derivation MUST disallow heuristic
+            inference (--allow-inferred) and abort role emission if any operation lacks an exact catalog match.
+    - id: CNSC-ESBOM-05
+      title: Three-Plane Entitlement Reconciliation
+      mitigates: [THREAT-ESBOM-01, THREAT-ESBOM-04]
+      assessment_requirements:
+        - id: CNSC-ESBOM-05.1
+          description: >-
+            Organizations SHOULD reconcile Granted IAM Policy (Plane B) and Runtime
+            Audit Logs (Plane C) against the Static E-SBOM (Plane A) to prune dead privilege (B \ A)
+            while preserving cold failover code paths (A \ C).
