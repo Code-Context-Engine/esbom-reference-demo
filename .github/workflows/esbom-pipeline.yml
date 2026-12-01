@@ -62,6 +62,17 @@ jobs:
             -o cce-results/three-plane-verdict.json
           test -s cce-results/three-plane-verdict.json
 
+      - name: Verify Polyglot Multi-Cloud & Kubernetes RBAC (Go, Python, Java, JS)
+        run: |
+          set -euo pipefail
+          cce --folder examples/polyglot-matrix --language GO --filter cloud --format json --output cce-results/polyglot-go.json
+          cce policy export cce-results/polyglot-go.json --format k8s-rbac -o cce-results/polyglot-k8s-rbac.yaml
+          cce policy export cce-results/polyglot-go.json --format gemara-log -o cce-results/polyglot-gemara-log.json
+          test -s cce-results/polyglot-k8s-rbac.yaml
+          grep -Fq "rbac.authorization.k8s.io/v1" cce-results/polyglot-k8s-rbac.yaml
+          grep -Fq "secrets" cce-results/polyglot-k8s-rbac.yaml
+          jq -e '.evaluations | length == 5' cce-results/polyglot-gemara-log.json
+
       - name: Upload E-SBOM, Policy & Three-Plane Triad Artifacts
         uses: actions/upload-artifact@v4
         with:

@@ -1,0 +1,196 @@
+{
+  "schema_version": "esbom-v1",
+  "commit": "87f0bad88517c1ef759207d98d51f69c8ce0929c",
+  "files_scanned": 16,
+  "entitlements": [
+    {
+      "provider": "AWS",
+      "resource": "s3",
+      "operation": "PutObject",
+      "canonical_permission": "s3:PutObject",
+      "mapping_confidence": "catalog",
+      "mapping_source": "catalog_mapped",
+      "commit": "87f0bad88517c1ef759207d98d51f69c8ce0929c",
+      "evidence": [
+        {
+          "file": "go/controller.go",
+          "line": 29,
+          "method": "github.com/aws/aws-sdk-go-v2/service/s3.NewFromConfig.PutObject"
+        }
+      ]
+    },
+    {
+      "provider": "AWS",
+      "resource": "s3",
+      "operation": "create",
+      "mapping_confidence": "sdk_inferred",
+      "mapping_source": "sdk_inferred",
+      "commit": "87f0bad88517c1ef759207d98d51f69c8ce0929c",
+      "evidence": [
+        {
+          "file": "java/SecretSyncController.java",
+          "line": 18,
+          "method": "software.amazon.awssdk.services.s3.S3Client.create"
+        }
+      ]
+    },
+    {
+      "provider": "AWS",
+      "resource": "s3",
+      "operation": "getObject",
+      "canonical_permission": "s3:GetObject",
+      "mapping_confidence": "catalog",
+      "mapping_source": "catalog_mapped",
+      "commit": "87f0bad88517c1ef759207d98d51f69c8ce0929c",
+      "evidence": [
+        {
+          "file": "java/SecretSyncController.java",
+          "line": 19,
+          "method": "software.amazon.awssdk.services.s3.S3Client.getObject"
+        }
+      ]
+    },
+    {
+      "provider": "AWS",
+      "resource": "s3",
+      "operation": "get_object",
+      "canonical_permission": "s3:GetObject",
+      "mapping_confidence": "catalog",
+      "mapping_source": "sdk_inferred",
+      "commit": "87f0bad88517c1ef759207d98d51f69c8ce0929c",
+      "evidence": [
+        {
+          "file": "python/operator.py",
+          "line": 15,
+          "method": "boto3.client(\"s3\").get_object"
+        }
+      ]
+    },
+    {
+      "provider": "AWS",
+      "resource": "secretsmanager",
+      "operation": "GetSecretValue",
+      "mapping_confidence": "sdk_inferred",
+      "mapping_source": "sdk_inferred",
+      "commit": "87f0bad88517c1ef759207d98d51f69c8ce0929c",
+      "evidence": [
+        {
+          "file": "javascript/worker.js",
+          "line": 12,
+          "method": "@aws-sdk/client-secrets-manager.GetSecretValueCommand"
+        }
+      ]
+    },
+    {
+      "provider": "AZURE",
+      "resource": "blob",
+      "operation": "listContainers",
+      "canonical_permission": "Microsoft.Storage/storageAccounts/blobServices/containers/read",
+      "mapping_confidence": "catalog",
+      "mapping_source": "catalog_mapped",
+      "commit": "87f0bad88517c1ef759207d98d51f69c8ce0929c",
+      "evidence": [
+        {
+          "file": "javascript/worker.js",
+          "line": 16,
+          "method": "@azure/storage-blob.fromConnectionString.listContainers"
+        }
+      ]
+    },
+    {
+      "provider": "KUBERNETES",
+      "resource": "configmaps",
+      "operation": "create",
+      "canonical_permission": "configmaps:create",
+      "mapping_confidence": "catalog",
+      "mapping_source": "catalog_mapped",
+      "commit": "87f0bad88517c1ef759207d98d51f69c8ce0929c",
+      "evidence": [
+        {
+          "file": "go/controller.go",
+          "line": 25,
+          "method": "sigs.k8s.io/controller-runtime/pkg/client.Client.Create"
+        }
+      ]
+    },
+    {
+      "provider": "KUBERNETES",
+      "resource": "deployments",
+      "operation": "list",
+      "canonical_permission": "deployments:list",
+      "mapping_confidence": "catalog",
+      "mapping_source": "catalog_mapped",
+      "commit": "87f0bad88517c1ef759207d98d51f69c8ce0929c",
+      "evidence": [
+        {
+          "file": "go/controller.go",
+          "line": 24,
+          "method": "sigs.k8s.io/controller-runtime/pkg/client.Client.List"
+        }
+      ]
+    },
+    {
+      "provider": "KUBERNETES",
+      "resource": "deployments",
+      "operation": "patch",
+      "canonical_permission": "deployments:patch",
+      "mapping_confidence": "catalog",
+      "mapping_source": "catalog_mapped",
+      "commit": "87f0bad88517c1ef759207d98d51f69c8ce0929c",
+      "evidence": [
+        {
+          "file": "java/SecretSyncController.java",
+          "line": 15,
+          "method": "io.kubernetes.client.openapi.apis.AppsV1Api.patchNamespacedDeployment"
+        }
+      ]
+    },
+    {
+      "provider": "KUBERNETES",
+      "resource": "pods",
+      "operation": "list",
+      "canonical_permission": "pods:list",
+      "mapping_confidence": "catalog",
+      "mapping_source": "catalog_mapped",
+      "commit": "87f0bad88517c1ef759207d98d51f69c8ce0929c",
+      "evidence": [
+        {
+          "file": "python/operator.py",
+          "line": 11,
+          "method": "kubernetes.client.CoreV1Api.list_namespaced_pod"
+        }
+      ]
+    },
+    {
+      "provider": "KUBERNETES",
+      "resource": "secrets",
+      "operation": "get",
+      "canonical_permission": "secrets:get",
+      "mapping_confidence": "catalog",
+      "mapping_source": "catalog_mapped",
+      "commit": "87f0bad88517c1ef759207d98d51f69c8ce0929c",
+      "evidence": [
+        {
+          "file": "go/controller.go",
+          "line": 23,
+          "method": "k8s.io/client-go/kubernetes.NewForConfig.CoreV1.Secrets.Get"
+        },
+        {
+          "file": "java/SecretSyncController.java",
+          "line": 12,
+          "method": "io.kubernetes.client.openapi.apis.CoreV1Api.readNamespacedSecret"
+        },
+        {
+          "file": "javascript/worker.js",
+          "line": 8,
+          "method": "@kubernetes/client-node.CoreV1Api.readNamespacedSecret"
+        },
+        {
+          "file": "python/operator.py",
+          "line": 10,
+          "method": "kubernetes.client.CoreV1Api.read_namespaced_secret"
+        }
+      ]
+    }
+  ]
+}

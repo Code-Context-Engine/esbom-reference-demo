@@ -1,56 +1,116 @@
 {
+  "commit": "87f0bad88517c1ef759207d98d51f69c8ce0929c",
+  "lens_file_sha256": "ffe3e900c475e3a6f2211052a30da6041e882dd01eb1ed01415e8893220bd984",
   "files_scanned": 1,
+  "entitlements": [
+    {
+      "provider": "AWS",
+      "resource": "s3",
+      "operation": "get_object",
+      "mapping_source": "catalog_mapped",
+      "commit": "87f0bad88517c1ef759207d98d51f69c8ce0929c",
+      "lens_file_sha256": "ffe3e900c475e3a6f2211052a30da6041e882dd01eb1ed01415e8893220bd984",
+      "file": "payments_service.py",
+      "line": 27,
+      "column": 11,
+      "method": "boto3.client(\"s3\").get_object",
+      "signature": "s3_client.get_object(Bucket=bucket, Key=key)",
+      "parent_function": "load_settlement_batch",
+      "import_path": "boto3.client(\"s3\")"
+    },
+    {
+      "provider": "AWS",
+      "resource": "s3",
+      "operation": "list_buckets",
+      "mapping_source": "catalog_mapped",
+      "commit": "87f0bad88517c1ef759207d98d51f69c8ce0929c",
+      "lens_file_sha256": "ffe3e900c475e3a6f2211052a30da6041e882dd01eb1ed01415e8893220bd984",
+      "file": "payments_service.py",
+      "line": 20,
+      "column": 16,
+      "method": "boto3.client(\"s3\").list_buckets",
+      "signature": "s3_client.list_buckets()",
+      "parent_function": "verify_failover_buckets",
+      "import_path": "boto3.client(\"s3\")"
+    },
+    {
+      "provider": "AWS",
+      "resource": "s3",
+      "operation": "put_object",
+      "mapping_source": "catalog_mapped",
+      "commit": "87f0bad88517c1ef759207d98d51f69c8ce0929c",
+      "lens_file_sha256": "ffe3e900c475e3a6f2211052a30da6041e882dd01eb1ed01415e8893220bd984",
+      "file": "payments_service.py",
+      "line": 34,
+      "column": 5,
+      "method": "boto3.client(\"s3\").put_object",
+      "signature": "s3_client.put_object(Bucket=bucket, Key=key, Body=payload)",
+      "parent_function": "write_settlement_receipt",
+      "import_path": "boto3.client(\"s3\")"
+    },
+    {
+      "provider": "TECH_DEBT",
+      "resource": "requests",
+      "operation": "get",
+      "mapping_source": "custom_lens",
+      "commit": "87f0bad88517c1ef759207d98d51f69c8ce0929c",
+      "lens_file_sha256": "ffe3e900c475e3a6f2211052a30da6041e882dd01eb1ed01415e8893220bd984",
+      "file": "payments_service.py",
+      "line": 39,
+      "column": 12,
+      "method": "requests.get",
+      "signature": "requests.get(endpoint_url, timeout=5)",
+      "parent_function": "check_legacy_fx_rate",
+      "import_path": "requests"
+    },
+    {
+      "provider": "AWS",
+      "resource": "s3",
+      "mapping_source": "sdk_inferred",
+      "commit": "87f0bad88517c1ef759207d98d51f69c8ce0929c",
+      "lens_file_sha256": "ffe3e900c475e3a6f2211052a30da6041e882dd01eb1ed01415e8893220bd984",
+      "file": "payments_service.py",
+      "line": 33,
+      "column": 17,
+      "method": "boto3.client",
+      "signature": "boto3.client(\"s3\")",
+      "parent_function": "write_settlement_receipt",
+      "import_path": "boto3"
+    },
+    {
+      "provider": "AWS",
+      "resource": "s3",
+      "mapping_source": "sdk_inferred",
+      "commit": "87f0bad88517c1ef759207d98d51f69c8ce0929c",
+      "lens_file_sha256": "ffe3e900c475e3a6f2211052a30da6041e882dd01eb1ed01415e8893220bd984",
+      "file": "payments_service.py",
+      "line": 19,
+      "column": 17,
+      "method": "boto3.client",
+      "signature": "boto3.client(\"s3\")",
+      "parent_function": "verify_failover_buckets",
+      "import_path": "boto3"
+    },
+    {
+      "provider": "AWS",
+      "resource": "s3",
+      "mapping_source": "sdk_inferred",
+      "commit": "87f0bad88517c1ef759207d98d51f69c8ce0929c",
+      "lens_file_sha256": "ffe3e900c475e3a6f2211052a30da6041e882dd01eb1ed01415e8893220bd984",
+      "file": "payments_service.py",
+      "line": 26,
+      "column": 17,
+      "method": "boto3.client",
+      "signature": "boto3.client(\"s3\")",
+      "parent_function": "load_settlement_batch",
+      "import_path": "boto3"
+    }
+  ],
   "summary": {
     "total_entitlements": 7,
     "by_provider": {
       "AWS": 6,
       "TECH_DEBT": 1
     }
-  },
-  "entitlements": [
-    {
-      "provider": "AWS",
-      "resource": "s3",
-      "operation": "list_buckets",
-      "file": "src/payments_service.py",
-      "line": 20,
-      "column": 15,
-      "method": "boto3.client('s3').list_buckets",
-      "signature": "s3_client.list_buckets()",
-      "import_path": "boto3.client('s3')"
-    },
-    {
-      "provider": "AWS",
-      "resource": "s3",
-      "operation": "get_object",
-      "file": "src/payments_service.py",
-      "line": 27,
-      "column": 10,
-      "method": "boto3.client('s3').get_object",
-      "signature": "s3_client.get_object(Bucket=bucket, Key=key)",
-      "import_path": "boto3.client('s3')"
-    },
-    {
-      "provider": "AWS",
-      "resource": "s3",
-      "operation": "put_object",
-      "file": "src/payments_service.py",
-      "line": 34,
-      "column": 4,
-      "method": "boto3.client('s3').put_object",
-      "signature": "s3_client.put_object(Bucket=bucket, Key=key, Body=payload)",
-      "import_path": "boto3.client('s3')"
-    },
-    {
-      "provider": "TECH_DEBT",
-      "resource": "requests",
-      "operation": "get",
-      "file": "src/payments_service.py",
-      "line": 39,
-      "column": 11,
-      "method": "requests.get",
-      "signature": "requests.get(endpoint_url, timeout=5)",
-      "import_path": "requests"
-    }
-  ]
+  }
 }

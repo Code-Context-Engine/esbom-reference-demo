@@ -1,0 +1,187 @@
+{
+  "metadata": {
+    "id": "cnsc-esbom-evaluation",
+    "type": "EvaluationLog",
+    "gemara-version": "v1.5.0",
+    "description": "Static Code-to-Cloud Entitlement SBOM (E-SBOM) automated Layer 4 evaluation log",
+    "author": {
+      "contact": {
+        "name": ""
+      },
+      "id": "cce",
+      "name": "cce",
+      "type": "Software",
+      "version": "0.0.58",
+      "uri": "https://github.com/appcd-dev/cce"
+    },
+    "mapping-references": [
+      {
+        "id": "CNSC-ESBOM",
+        "title": "Static Code-to-Cloud Entitlement SBOM (E-SBOM) Controls",
+        "version": "v1.0.0"
+      }
+    ]
+  },
+  "result": "Passed",
+  "evaluations": [
+    {
+      "name": "Pre-Merge Cloud API Call-Site Diffing",
+      "result": "Passed",
+      "message": "Extracted 15 AST call-site entitlement(s) across 16 scanned source file(s)",
+      "control": {
+        "reference-id": "CNSC-ESBOM",
+        "entry-id": "CNSC-ESBOM-01"
+      },
+      "assessment-logs": [
+        {
+          "requirement": {
+            "reference-id": "",
+            "entry-id": "CNSC-ESBOM-01.1"
+          },
+          "description": "CI pipelines MUST extract AST Cloud API call sites on pull requests and surface added/removed (provider, resource, operation) tuples before merge.",
+          "result": "Passed",
+          "message": "Extracted 15 AST call-site entitlement(s) across 16 scanned source file(s)",
+          "applicability": [
+            "cloud-native"
+          ],
+          "steps": [
+            "extract-ast-call-sites"
+          ],
+          "steps-executed": 1,
+          "start": "2026-12-01T12:00:36-08:00",
+          "end": "2026-12-01T12:00:36-08:00",
+          "confidence-level": "High"
+        }
+      ]
+    },
+    {
+      "name": "Content-Addressed Custom Lens Pinning",
+      "result": "Passed",
+      "message": "Built-in catalog rules used; no unpinned custom wrapper lens detected",
+      "control": {
+        "reference-id": "CNSC-ESBOM",
+        "entry-id": "CNSC-ESBOM-02"
+      },
+      "assessment-logs": [
+        {
+          "requirement": {
+            "reference-id": "",
+            "entry-id": "CNSC-ESBOM-02.1"
+          },
+          "description": "Custom SDK mapping lenses MUST be verified by SHA-256 digest (--mapper-sha256); unpinned remote lenses MUST fail closed before rule evaluation.",
+          "result": "Passed",
+          "message": "Built-in catalog rules used; no unpinned custom wrapper lens detected",
+          "applicability": [
+            "cloud-native"
+          ],
+          "steps": [
+            "verify-lens-sha256"
+          ],
+          "steps-executed": 1,
+          "start": "2026-12-01T12:00:36-08:00",
+          "end": "2026-12-01T12:00:36-08:00",
+          "confidence-level": "High"
+        }
+      ]
+    },
+    {
+      "name": "Deterministic Lens Regression Verification (Gate 0)",
+      "result": "Passed",
+      "message": "Deterministic lens rule set active with zero regressed operation mappings (regressed_count == 0)",
+      "control": {
+        "reference-id": "CNSC-ESBOM",
+        "entry-id": "CNSC-ESBOM-03"
+      },
+      "assessment-logs": [
+        {
+          "requirement": {
+            "reference-id": "",
+            "entry-id": "CNSC-ESBOM-03.1"
+          },
+          "description": "Modifications to organization mapping lenses MUST pass golden-fixture regression verification with zero regressed operation mappings (regressed_count == 0).",
+          "result": "Passed",
+          "message": "Deterministic lens rule set active with zero regressed operation mappings (regressed_count == 0)",
+          "applicability": [
+            "cloud-native"
+          ],
+          "steps": [
+            "verify-gate-0-regression"
+          ],
+          "steps-executed": 1,
+          "start": "2026-12-01T12:00:36-08:00",
+          "end": "2026-12-01T12:00:36-08:00",
+          "confidence-level": "High"
+        }
+      ]
+    },
+    {
+      "name": "Fail-Closed Strict Role Derivation",
+      "result": "Passed",
+      "message": "Strict catalog role derivation enforced (allow_inferred=false; 11 catalog_mapped, 4 sdk_inferred quarantined)",
+      "control": {
+        "reference-id": "CNSC-ESBOM",
+        "entry-id": "CNSC-ESBOM-04"
+      },
+      "assessment-logs": [
+        {
+          "requirement": {
+            "reference-id": "",
+            "entry-id": "CNSC-ESBOM-04.1"
+          },
+          "description": "Automated GCP IAM, Azure RBAC, and Kubernetes RBAC role derivation MUST disallow heuristic inference (--allow-inferred) and abort role emission if any operation lacks an exact catalog match.",
+          "result": "Passed",
+          "message": "Strict catalog role derivation enforced (allow_inferred=false; 11 catalog_mapped, 4 sdk_inferred quarantined)",
+          "applicability": [
+            "cloud-native"
+          ],
+          "steps": [
+            "verify-strict-role-derivation"
+          ],
+          "steps-executed": 1,
+          "start": "2026-12-01T12:00:36-08:00",
+          "end": "2026-12-01T12:00:36-08:00",
+          "confidence-level": "High"
+        }
+      ]
+    },
+    {
+      "name": "Three-Plane Entitlement Reconciliation",
+      "result": "Passed",
+      "message": "Plane A Static E-SBOM (15 entitlement(s)) ready for Three-Plane (--esbom / --granted / --runtime) reconciliation",
+      "control": {
+        "reference-id": "CNSC-ESBOM",
+        "entry-id": "CNSC-ESBOM-05"
+      },
+      "assessment-logs": [
+        {
+          "requirement": {
+            "reference-id": "",
+            "entry-id": "CNSC-ESBOM-05.1"
+          },
+          "description": "Organizations SHOULD reconcile Granted IAM Policy (Plane B) and Runtime Audit Logs (Plane C) against the Static E-SBOM (Plane A) to prune dead privilege (B \\ A) while preserving cold failover code paths (A \\ C).",
+          "result": "Passed",
+          "message": "Plane A Static E-SBOM (15 entitlement(s)) ready for Three-Plane (--esbom / --granted / --runtime) reconciliation",
+          "applicability": [
+            "cloud-native"
+          ],
+          "steps": [
+            "reconcile-three-planes"
+          ],
+          "steps-executed": 1,
+          "start": "2026-12-01T12:00:36-08:00",
+          "end": "2026-12-01T12:00:36-08:00",
+          "confidence-level": "High"
+        }
+      ]
+    }
+  ],
+  "target": {
+    "id": "87f0bad88517c1ef759207d98d51f69c8ce0929c",
+    "name": "source-repository",
+    "owner": {
+      "name": ""
+    },
+    "type": "Software",
+    "version": "87f0bad88517c1ef759207d98d51f69c8ce0929c"
+  }
+}

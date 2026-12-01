@@ -1,13 +1,16 @@
 {
   "schema": "cce-access-request/v1",
   "service": "payments-api",
-  "commit": "main",
+  "commit": "87f0bad88517c1ef759207d98d51f69c8ce0929c",
   "lens_sha256": "ffe3e900c475e3a6f2211052a30da6041e882dd01eb1ed01415e8893220bd984",
   "operations": [
     {
       "provider": "AWS",
       "resource": "s3",
       "operation": "get_object",
+      "file": "payments_service.py",
+      "line": 27,
+      "sites": 1,
       "call_site_count": 1,
       "mapping_source": "catalog_mapped"
     },
@@ -15,6 +18,9 @@
       "provider": "AWS",
       "resource": "s3",
       "operation": "list_buckets",
+      "file": "payments_service.py",
+      "line": 20,
+      "sites": 1,
       "call_site_count": 1,
       "mapping_source": "catalog_mapped"
     },
@@ -22,6 +28,9 @@
       "provider": "AWS",
       "resource": "s3",
       "operation": "put_object",
+      "file": "payments_service.py",
+      "line": 34,
+      "sites": 1,
       "call_site_count": 1,
       "mapping_source": "catalog_mapped"
     },
@@ -29,8 +38,18 @@
       "provider": "TECH_DEBT",
       "resource": "requests",
       "operation": "get",
+      "file": "payments_service.py",
+      "line": 39,
+      "sites": 1,
       "call_site_count": 1,
       "mapping_source": "custom_lens"
     }
-  ]
+  ],
+  "provenance": {
+    "builtin_definition_sha256": "4301808b90c706dc780da28aace15f42f073462d94522f71257e0ba07b92fa29",
+    "lens_source": ".cce/platform-lens.yaml",
+    "lens_sha256": "dccf5318875f5c3687e50f8168e75259a69e89ee106d260e23241b07a14df89b",
+    "lens_file_sha256": "ffe3e900c475e3a6f2211052a30da6041e882dd01eb1ed01415e8893220bd984"
+  },
+  "note": "Static code evidence only; no runtime coverage claimed and no resource ARNs inferred. Review operations against policy before granting."
 }

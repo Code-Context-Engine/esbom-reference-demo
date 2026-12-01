@@ -1,0 +1,75 @@
+{
+  "schema_version": "esbom-v1",
+  "commit": "87f0bad88517c1ef759207d98d51f69c8ce0929c",
+  "lens_file_sha256": "ffe3e900c475e3a6f2211052a30da6041e882dd01eb1ed01415e8893220bd984",
+  "files_scanned": 1,
+  "entitlements": [
+    {
+      "provider": "AWS",
+      "resource": "s3",
+      "operation": "get_object",
+      "canonical_permission": "s3:GetObject",
+      "mapping_confidence": "catalog",
+      "mapping_source": "catalog_mapped",
+      "commit": "87f0bad88517c1ef759207d98d51f69c8ce0929c",
+      "lens_file_sha256": "ffe3e900c475e3a6f2211052a30da6041e882dd01eb1ed01415e8893220bd984",
+      "evidence": [
+        {
+          "file": "payments_service.py",
+          "line": 27,
+          "method": "boto3.client(\"s3\").get_object"
+        }
+      ]
+    },
+    {
+      "provider": "AWS",
+      "resource": "s3",
+      "operation": "list_buckets",
+      "canonical_permission": "s3:ListAllMyBuckets",
+      "mapping_confidence": "catalog",
+      "mapping_source": "catalog_mapped",
+      "commit": "87f0bad88517c1ef759207d98d51f69c8ce0929c",
+      "lens_file_sha256": "ffe3e900c475e3a6f2211052a30da6041e882dd01eb1ed01415e8893220bd984",
+      "evidence": [
+        {
+          "file": "payments_service.py",
+          "line": 20,
+          "method": "boto3.client(\"s3\").list_buckets"
+        }
+      ]
+    },
+    {
+      "provider": "AWS",
+      "resource": "s3",
+      "operation": "put_object",
+      "canonical_permission": "s3:PutObject",
+      "mapping_confidence": "catalog",
+      "mapping_source": "catalog_mapped",
+      "commit": "87f0bad88517c1ef759207d98d51f69c8ce0929c",
+      "lens_file_sha256": "ffe3e900c475e3a6f2211052a30da6041e882dd01eb1ed01415e8893220bd984",
+      "evidence": [
+        {
+          "file": "payments_service.py",
+          "line": 34,
+          "method": "boto3.client(\"s3\").put_object"
+        }
+      ]
+    },
+    {
+      "provider": "TECH_DEBT",
+      "resource": "requests",
+      "operation": "get",
+      "mapping_confidence": "custom_lens",
+      "mapping_source": "custom_lens",
+      "commit": "87f0bad88517c1ef759207d98d51f69c8ce0929c",
+      "lens_file_sha256": "ffe3e900c475e3a6f2211052a30da6041e882dd01eb1ed01415e8893220bd984",
+      "evidence": [
+        {
+          "file": "payments_service.py",
+          "line": 39,
+          "method": "requests.get"
+        }
+      ]
+    }
+  ]
+}

@@ -28,13 +28,14 @@
 
 Every push and pull request runs [`.github/workflows/esbom-pipeline.yml`](.github/workflows/esbom-pipeline.yml) and [`.github/workflows/pr-cloud-api-review.yml`](.github/workflows/pr-cloud-api-review.yml):
 
-| # | Capability | Action / Script | What It Proves in CI |
+| # | Capability | Action / CLI Command | What It Proves in CI |
 |---|---|---|---|
-| **1** | **Static Code-to-Cloud E-SBOM & Strict Policy Derivation** | `stackgenhq/cce-action@v1` | Extracts AST call sites from [`src/payments_service.py`](src/payments_service.py) into `scan.json`, `esbom.json`, and `aws-iam.json` without executing code or requiring cloud credentials. |
-| **2** | **SHA-256 Content-Pinned Custom Lenses** | `.cce/platform-lens.yaml` (`lens-required: true`) | Hashes the custom lens (`lens-file-sha256`), verifies it maps `requests.get` under the `TECH_DEBT` provider, and fails closed if `lens-new-operation-count == 0`. |
-| **3** | **CNCF TAG Security Three-Plane Entitlement Triad** | [`scripts/reconcile-three-planes.py`](scripts/reconcile-three-planes.py) | Compares **Plane A (Static E-SBOM)** against **Plane B ([`iac/granted-iam-policy.json`](iac/granted-iam-policy.json))** and **Plane C ([`telemetry/cloudtrail-window.json`](telemetry/cloudtrail-window.json))** and writes the drift report to the GitHub Job Summary. |
-| **4** | **Commit-Pinned Access Requests & Quickstart Bundle** | `stackgenhq/cce-action/access-request@v1` & `quickstart@v1` | Emits a validated `cce-access-request/v1` artifact plus a first-run Cloud API BOM, HTML report, SARIF, and lens lockfile. |
-| **5** | **Lens Gate 0 & Pull-Request Cloud API Diffs** | `stackgenhq/cce-action/lens-verify@v1` & `pr-review.yml@v1` | Verifies [`testdata/lens-fixture/candidate.yaml`](testdata/lens-fixture/candidate.yaml) against [`current.yaml`](testdata/lens-fixture/current.yaml) with zero regressions, and posts sticky Cloud API diffs + SARIF on every PR. |
+| **1** | **Self-Contained Static E-SBOM & Strict Policy Derivation** | `stackgenhq/cce-action@v1` (`cce >= 0.0.58`) | Extracts AST call sites from [`src/payments_service.py`](src/payments_service.py) into `scan.json`, `esbom.json` (with per-row `mapping_source`, `commit`, and `lens_file_sha256`), `esbom.intoto.json`, and `aws-iam.json` without executing code or requiring cloud credentials. |
+| **2** | **SHA-256 Content-Pinned Custom Lenses** | `.cce/platform-lens.yaml` (`lens-required: true`) | Hashes the custom lens (`lens-file-sha256`), verifies it maps `requests.get` under `TECH_DEBT` (`mapping_source: "custom_lens"`), and fails closed if `lens-new-operation-count == 0`. |
+| **3** | **Native Three-Plane Entitlement Reconciliation (`cce reconcile`)** | `cce reconcile --esbom ... --granted ... --runtime ...` | Compares **Plane A ([`examples/sample-outputs/esbom.json`](examples/sample-outputs/esbom.json))** against **Plane B ([`iac/granted-iam-policy.json`](iac/granted-iam-policy.json))** and **Plane C ([`telemetry/cloudtrail-window.json`](telemetry/cloudtrail-window.json))** and writes `three-plane-verdict.json` + the GitHub Job Summary table. |
+| **4** | **Polyglot Multi-Cloud & Kubernetes RBAC (`--format k8s-rbac`)** | [`examples/polyglot-matrix/`](examples/polyglot-matrix/) (`cce policy export --format k8s-rbac`) | Maps Kubernetes client calls across **Go** (`client-go`, `controller-runtime`), **Python** (`kubernetes`), **Java** (OpenAPI), and **JavaScript** (`@kubernetes/client-node`) to `("KUBERNETES", "<plural-resource>", "<verb>")` and emits strict [`examples/polyglot-matrix/k8s-rbac.yaml`](examples/polyglot-matrix/k8s-rbac.yaml) `Role` manifests. |
+| **5** | **OpenSSF Gemara Layer 4 Evaluation & Admission Control (OPA / Kyverno)** | `--format gemara-log` (`github.com/gemaraproj/go-gemara`) + [`examples/admission-control/`](examples/admission-control/) | Emits machine-readable Layer 4 `EvaluationLog` assessments for `CNSC-ESBOM-01.1`..`05.1` ([`examples/sample-outputs/gemara-log.json`](examples/sample-outputs/gemara-log.json)) and enforces pre-flight admission via OPA Rego and Kyverno CEL `ValidatingPolicy`. |
+| **6** | **Commit-Pinned Access Requests, Quickstart & Gate 0** | `access-request@v1`, `quickstart@v1`, `lens-verify@v1`, `pr-review.yml@v1` | Emits `cce-access-request/v1`, the first-run Quickstart HTML/SARIF bundle, Gate 0 lens regression verdicts (`regressed-count == 0`), and sticky PR Cloud API diffs. |
 
 ---
 
@@ -60,16 +61,31 @@ In Job 1 of [`esbom-pipeline.yml`](.github/workflows/esbom-pipeline.yml), [`scri
 ├── .cce/
 │   └── platform-lens.yaml                 # Custom organization lens (SHA-256 pinned in CI)
 ├── .github/workflows/
-│   ├── esbom-pipeline.yml                 # End-to-end E-SBOM, Three-Plane Triad, Access Request, Quickstart & Gate 0
+│   ├── esbom-pipeline.yml                 # End-to-end E-SBOM, Three-Plane Triad, Polyglot K8s RBAC, Gemara Layer 4 & Gate 0
 │   └── pr-cloud-api-review.yml            # Sticky PR Cloud API diff comment & SARIF upload
-├── examples/sample-outputs/
-│   ├── scan.json                          # Sample AST call-site evidence report
-│   ├── cce-access-request.json            # Sample cce-access-request/v1 artifact
-│   └── three-plane-verdict.json           # Sample Three-Plane reconciliation verdict
+├── cncf-working-docs/
+│   ├── CNCF-WHITEPAPER-STATIC-CODE-TO-CLOUD-ESBOM.md
+│   └── gemara-cnsc-esbom-controls.yaml    # OpenSSF Gemara Layer 2/3 control catalog (CNSC-ESBOM-01..05)
+├── examples/
+│   ├── admission-control/
+│   │   ├── kyverno/verify-esbom-attestation.yaml  # Kyverno CEL ValidatingPolicy for esbom-v1 attestations
+│   │   └── opa/esbom_preflight.rego               # OPA Rego pre-flight gate (Plane B \ Plane A == 0)
+│   ├── polyglot-matrix/
+│   │   ├── go/controller.go               # Go: client-go + controller-runtime + AWS SDK v2 + GCP Storage
+│   │   ├── python/operator.py             # Python: kubernetes.client.CoreV1Api + Boto3
+│   │   ├── java/SecretSyncController.java # Java: io.kubernetes.client.openapi.apis + AWS SDK v2
+│   │   ├── javascript/worker.js           # JS: @kubernetes/client-node + @aws-sdk/client-secrets-manager + @azure/storage-blob
+│   │   ├── esbom.json                     # Combined 4-language Static E-SBOM
+│   │   ├── k8s-rbac.yaml                  # Strict rbac.authorization.k8s.io/v1 Role manifest
+│   │   └── gemara-log.json                # OpenSSF Gemara Layer 4 EvaluationLog (via go-gemara)
+│   └── sample-outputs/
+│       ├── scan.json                      # AST call-site evidence report (with per-row mapping_source, commit, lens_file_sha256)
+│       ├── esbom.json                     # Self-contained esbom-v1 document
+│       ├── gemara-log.json                # OpenSSF Gemara Layer 4 EvaluationLog for CNSC-ESBOM-01.1..05.1
+│       ├── cce-access-request.json        # cce-access-request/v1 artifact
+│       └── three-plane-verdict.json       # Three-Plane reconciliation verdict (cce reconcile)
 ├── iac/
 │   └── granted-iam-policy.json            # Plane B: Granted IAM role policy with intentional over-privileged drift
-├── scripts/
-│   └── reconcile-three-planes.py          # Reconciles Plane A (E-SBOM) vs Plane B (IaC) vs Plane C (CloudTrail)
 ├── src/
 │   └── payments_service.py                # Plane A: Python payment settlement service
 ├── telemetry/
