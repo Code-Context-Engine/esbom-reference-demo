@@ -45,11 +45,11 @@ Enterprise services frequently wrap cloud SDKs inside internal platform librarie
 
 ### Control 3: Fail-Closed Role Derivation vs. Comprehensive Evidence Inventory (`CNSC-ESBOM-04`)
 Evidence inventory and automated authorization have opposite failure modes:
-- **Evidence reports (`scan.json`, `esbom.json`)** MUST include all detected call sites—including heuristic `sdk_inferred` matches—so human reviewers and security self-assessments see every potential external call.
-- **Automated IAM/RBAC role synthesis (`gcp-iam.yaml`, `azure-rbac.json`)** MUST operate in strict catalog mode (disallowing `--allow-inferred`). If any operation in a scan lacks an exact catalog mapping, role emission for that provider MUST abort rather than publish a guessed or partial role.
+- **Evidence reports (`scan.json`, `esbom.json`)** MUST include all detected call sites—including heuristic `sdk_inferred` matches—with per-row `mapping_source`, `commit`, and `lens_file_sha256` provenance so human reviewers, OPA/Kyverno policies, and security self-assessments see every potential external call in a single self-contained document.
+- **Automated IAM/RBAC role synthesis (`gcp-iam.yaml`, `azure-rbac.json`, `k8s-rbac.yaml`)** MUST operate in strict catalog mode (disallowing `--allow-inferred`). If any operation in a scan lacks an exact catalog mapping, role emission for that provider MUST abort or quarantine unreviewed guesses rather than publish a guessed permission into a deployable role.
 
-### Control 4: Three-Plane Entitlement Reconciliation (`CNSC-ESBOM-05`)
-Organizations SHOULD reconcile cloud entitlements across three planes of truth:
+### Control 4: Three-Plane Entitlement Reconciliation & Gemara Layer 4 Evaluation (`CNSC-ESBOM-05`)
+Organizations SHOULD reconcile cloud entitlements across three planes of truth (`cce reconcile --esbom esbom.json --granted granted-iam.json --runtime cloudtrail.json -o triad-verdict.json`) and emit machine-readable **[OpenSSF Gemara](https://github.com/gemaraproj/go-gemara) Layer 4 `EvaluationLog` artifacts (`--format gemara-log`)**:
 - **Plane A (Static E-SBOM):** Cloud API operations statically referenced in the source AST at commit $c$.
 - **Plane B (Granted Policy):** Cloud IAM / Kubernetes RBAC permissions granted to the workload identity in IaC.
 - **Plane C (Runtime Audit):** Cloud API operations observed in production audit logs over window $W$.

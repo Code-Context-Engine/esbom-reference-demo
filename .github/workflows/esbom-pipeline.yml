@@ -35,11 +35,12 @@ jobs:
           fail-on-empty: true
           scan-timeout: "300"
 
-      - name: Verify E-SBOM, strict AWS IAM policy, and lens provenance
+      - name: Verify E-SBOM, strict AWS IAM policy, Gemara Layer 4 log, and lens provenance
         env:
           REPORT: ${{ steps.cce.outputs.report-path }}
           ESBOM: ${{ steps.cce.outputs.esbom-path }}
           AWS_IAM: ${{ steps.cce.outputs.aws-iam-path }}
+          GEMARA_LOG: ${{ steps.cce.outputs.gemara-log-path }}
           LENS_SHA256: ${{ steps.cce.outputs.lens-file-sha256 }}
           NEW_OPS: ${{ steps.cce.outputs.lens-new-operation-count }}
         run: |
@@ -47,17 +48,18 @@ jobs:
           test -s "$REPORT"
           test -s "$ESBOM"
           test -s "$AWS_IAM"
+          test -s "$GEMARA_LOG"
           test "${#LENS_SHA256}" = "64"
           test "$NEW_OPS" -ge 1
-          jq -e '.entitlements[] | select(.provider == "TECH_DEBT" and .resource == "requests" and .operation == "get")' "$REPORT"
+          jq -e '.entitlements[] | select(.provider == "TECH_DEBT" and .resource == "requests" and .operation == "get" and .mapping_source == "custom_lens")' "$REPORT"
 
       - name: Reconcile CNCF TAG Security Three-Plane Entitlement Triad
         run: |
-          python3 scripts/reconcile-three-planes.py \
-            "${{ steps.cce.outputs.aws-iam-path }}" \
-            iac/granted-iam-policy.json \
-            telemetry/cloudtrail-window.json \
-            cce-results/three-plane-verdict.json
+          cce reconcile \
+            --esbom "${{ steps.cce.outputs.esbom-path }}" \
+            --granted iac/granted-iam-policy.json \
+            --runtime telemetry/cloudtrail-window.json \
+            -o cce-results/three-plane-verdict.json
           test -s cce-results/three-plane-verdict.json
 
       - name: Upload E-SBOM, Policy & Three-Plane Triad Artifacts
